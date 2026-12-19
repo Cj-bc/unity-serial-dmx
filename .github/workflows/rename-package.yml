@@ -8,6 +8,8 @@ on:
         required: true
         type: string
 
+permissions: {}
+
 jobs:
   rename-package:
     runs-on: ubuntu-latest
@@ -20,7 +22,7 @@ jobs:
           echo "::error::Only the repository owner can run this action."
           exit 1
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
 
       - name: Validate input
         env:
@@ -30,11 +32,11 @@ jobs:
             echo "::error::package-name must not be empty"
             exit 1
           fi
-          if ! echo "$PACKAGE_NAME" | grep -qE '^[a-z][a-z0-9._-]*$'; then
+          if ! [[ "$PACKAGE_NAME" =~ ^[a-z][a-z0-9._-]*$ ]]; then
             echo "::error::package-name contains invalid characters. Only lowercase letters, digits, dots, hyphens, and underscores are allowed (must start with a letter)."
             exit 1
           fi
-          if echo "$PACKAGE_NAME" | grep -qE '\.\.'; then
+          if [[ "$PACKAGE_NAME" == *..* ]]; then
             echo "::error::package-name must not contain '..'"
             exit 1
           fi
